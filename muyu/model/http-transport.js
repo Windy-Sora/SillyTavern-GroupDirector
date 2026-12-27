@@ -1,3 +1,4 @@
+import { chatRequestBody } from '../../utils/chat-request-body.js';
 import { assertActive, ExecutionError } from '../core/execution.js';
 import { modelError, httpError } from './errors.js';
 import { MAX_REQUEST_BYTES } from '../context/policy.js';
@@ -20,7 +21,7 @@ export function createHttpTransport({ fetchImpl = globalThis.fetch, maxRequestBy
         try {
             const response = await fetchImpl(connection.endpoint, {
                 method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${connection.apiKey}` },
-                ...(method === 'POST' ? { body } : {}), signal, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+                ...(method === 'POST' ? { body: chatRequestBody(connection.endpoint, body, fetchImpl) } : {}), signal, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
             });
             if (response.body) reader = response.body.getReader();
             signal.addEventListener('abort', cancel, { once: true });

@@ -1,3 +1,4 @@
+import { chatRequestBody } from './chat-request-body.js';
 import { normalizeApiBase } from './api-endpoint.js';
 
 /**
@@ -106,20 +107,21 @@ function makeOpenAICaller(config) {
         return msg.content || msg.reasoning_content || '';
     }
 
+    const url = base + '/v1/chat/completions';
     return {
         supportsAbort: true,
 
         async generate(prompt, { signal } = {}) {
-            const resp = await fetch(`${base}/v1/chat/completions`, {
+            const resp = await fetch(url, {
                 method: 'POST',
                 headers: headers(),
                 signal,
-                body: JSON.stringify({
+                body: chatRequestBody(url, JSON.stringify({
                     model: config.model,
                     messages: [{ role: 'user', content: prompt }],
                     temperature: 0.7,
                     max_tokens: 4096,
-                }),
+                }), fetch),
             });
             if (!resp.ok) {
                 const err = await resp.text().catch(() => '');
@@ -131,16 +133,16 @@ function makeOpenAICaller(config) {
 
         async test({ signal } = {}) {
             try {
-                const resp = await fetch(`${base}/v1/chat/completions`, {
+                const resp = await fetch(url, {
                     method: 'POST',
                     headers: headers(),
                     signal,
-                    body: JSON.stringify({
+                    body: chatRequestBody(url, JSON.stringify({
                         model: config.model,
                         messages: [{ role: 'user', content: 'Hi' }],
                         temperature: 0,
                         max_tokens: 50,
-                    }),
+                    }), fetch),
                 });
                 if (!resp.ok) {
                     const err = await resp.text().catch(() => '');

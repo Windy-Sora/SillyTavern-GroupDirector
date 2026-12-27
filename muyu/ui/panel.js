@@ -229,7 +229,7 @@ export function mountMuyuPanel(root, controller, { lang = 'zh', navigateMemory =
         resetAuthorization(); if (!show) { key.value = ''; webSearchView.clearKey(); }
         updateViewSize();
         (show ? back : input).focus?.({ preventScroll: true });
-        if (show) { settingsLayout.setVisible(true); if (category) settingsLayout.select(category, { target }); }
+        if (show) { connectionForm.refreshHostHint(); settingsLayout.setVisible(true); if (category) settingsLayout.select(category, { target }); }
     }
     gear.onclick = () => showSettings(connection.hidden); back.onclick = () => showSettings(false); setup.onclick = () => showSettings(true, 'connection', endpoint);
     permissionSummary.onclick = () => showSettings(true, 'data', permissionView.settingsTarget);

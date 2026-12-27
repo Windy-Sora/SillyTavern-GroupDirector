@@ -1,3 +1,4 @@
+import { hostCompatibilityHint } from '../../utils/host-compatibility.js';
 import { registerSection } from './registry.js';
 import { normalizeApiBase } from '../../utils/api-endpoint.js';
 
@@ -76,6 +77,18 @@ registerSection('agents', function (ctx) {
     if (!container.length) return;
 
     container.empty();
+    const hint = $('<small>').attr('role', 'note').hide();
+    container.append(hint);
+    function refreshHostHint() {
+        const usesHost = agents.some(agent => !settings.agentConfigs?.[agent.id]?.useCustom);
+        const text = hostCompatibilityHint(settings.lang || 'zh', usesHost);
+        hint.text(text).toggle(!!text && getContext?.()?.mainApi === 'openai');
+    }
+    // The main language handler updates settings.lang before section handlers run.
+    $('#gd-lang').off('change.gdHostHint').on('change.gdHostHint', refreshHostHint);
+    container.closest('[data-card="agents"]').children('.gd-card-header')
+        .off('click.gdHostHint').on('click.gdHostHint', refreshHostHint);
+    refreshHostHint();
 
     for (const agent of agents) {
         const cfg = ensureConfig(settings, agent.id);
@@ -133,6 +146,7 @@ registerSection('agents', function (ctx) {
             const aid = $(this).data('agent');
             const c = ensureConfig(settings, aid);
             c.useCustom = !!$(this).prop('checked');
+            refreshHostHint();
             block.find(`.gd-agent-config[data-agent="${aid}"]`).toggle(c.useCustom);
             saveSettings();
         });

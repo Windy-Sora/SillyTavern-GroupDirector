@@ -1,3 +1,4 @@
+import { hostCompatibilityHint } from '../../utils/host-compatibility.js';
 import { validateConnection } from '../model/connection.js';
 import { projectConnectionText } from '../self/text.js';
 
@@ -39,6 +40,13 @@ export function createConnectionForm({ doc, parent, lang }) {
     hostArea.className = 'gd-muyu-connection-section';
     hostStatus.setAttribute('role', 'status');
     node('small', t('无需另填密钥，由酒馆后端使用当前连接。只复用接口，不自动带入角色卡、世界书或聊天正文；仍需资料授权并可能产生费用。首版支持 OpenAI、自定义兼容接口、OpenRouter 和 DeepSeek 非 reasoner 模型；原生 DeepSeek 不开启新版思考。此路径仅支持聊天补全；需要 Responses 的模型（如 GPT-6.1 Sol）请选择独立 Responses 接口。其他连接请使用独立接口。', 'ST handles credentials. Only the connection is reused, not character cards, world books or chat text. Data permissions still apply and calls may incur costs. Initial support: OpenAI, Custom compatible APIs, OpenRouter and non-reasoner DeepSeek. Native DeepSeek does not enable the new thinking mode. This path supports Chat Completions only; models requiring Responses (such as GPT-6.1 Sol) need a separate Responses connection. Use a separate connection for other sources.'), hostArea);
+    const hostHint = node('small', '', hostArea);
+    hostHint.setAttribute('role', 'note');
+    function refreshHostHint() {
+        const text = hostCompatibilityHint(lang, source.value === 'st');
+        hostHint.hidden = !text;
+        if (hostHint.textContent !== text) hostHint.textContent = text;
+    }
     const hostTest = node('button', t('测试酒馆连接', 'Test ST connection'), hostArea); hostTest.type = 'button'; hostTest.className = 'menu_button';
     const hostTestStatus = node('p', '', hostArea); hostTestStatus.setAttribute('role', 'status');
     node('small', t('测试仅发送固定短消息，可能产生少量费用；不会自动启用连接。模型选择请在酒馆连接设置中操作。', 'Testing sends only a fixed short message and may incur a small charge; it does not enable the connection. Select the model in ST connection settings.'), hostArea);
@@ -77,6 +85,7 @@ export function createConnectionForm({ doc, parent, lang }) {
     let shownProfile = profile.value;
     const effortByProfile = { deepseek: 'high', responses: 'medium', 'chat-completions': 'high' };
     const refreshOptions = () => {
+        refreshHostHint();
         independent.hidden = source.value === 'st'; hostArea.hidden = source.value !== 'st';
         const responses = profile.value === 'responses', deepseek = profile.value === 'deepseek';
         thinking.disabled = !deepseek;
@@ -93,5 +102,5 @@ export function createConnectionForm({ doc, parent, lang }) {
     refreshOptions();
     const readSelfDraft = () => JSON.parse(projectConnectionText({ source: source.value, endpoint: endpoint.value, model: model.value,
         profile: profile.value, thinking: profile.value === 'deepseek' && thinking.checked, reasoningEffort: effort.value }, [key.value]));
-    return { source, hostStatus, hostTest, hostTestStatus, endpoint, model, key, profile, thinking, effort, rememberKey, autoConnect, savedKeyStatus, forgetKey, activeStatus, actions, modelArea, refreshOptions, readSelfDraft };
+    return { source, hostStatus, hostTest, hostTestStatus, endpoint, model, key, profile, thinking, effort, rememberKey, autoConnect, savedKeyStatus, forgetKey, activeStatus, actions, modelArea, refreshOptions, refreshHostHint, readSelfDraft };
 }
